@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Агро калкулатор</title>
+<style>
+:root{--bg:#f5f4f0;--white:#fff;--border:#d8d5cf;--text:#1a1a1a;--muted:#666;--green:#2d6a4f;--gl:#e8f5ee;--red:#c0392b;--rl:#fdf0ee;--blue:#1a5276;--bl:#eaf2fb;--amber:#7d5a00;--al:#fef9e7;--r:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+.wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+header{border-bottom:2px solid var(--text);padding-bottom:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end}
+header h1{font-size:21px;font-weight:normal;letter-spacing:-.5px}
+.hm{font-size:13px;color:var(--muted);text-align:right}
+nav{display:flex;margin-bottom:20px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+nav button{flex:1;padding:8px 4px;background:var(--white);border:none;border-right:1px solid var(--border);cursor:pointer;font-family:inherit;font-size:13px;color:var(--muted)}
+nav button:last-child{border-right:none}
+nav button.active{background:var(--text);color:#fff;font-weight:bold}
+nav button:hover:not(.active){background:var(--bg)}
+.page{display:none}.page.active{display:block}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.ct{font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.field{display:flex;flex-direction:column;gap:3px}
+.field label{font-size:12px;color:var(--muted)}
+input,select{padding:6px 8px;border:1px solid var(--border);border-radius:var(--r);font-family:inherit;font-size:14px;background:#fff;color:var(--text);width:100%}
+input:focus,select:focus{outline:2px solid var(--green);outline-offset:-1px}
+.btn{padding:6px 13px;border:1px solid var(--border);border-radius:var(--r);cursor:pointer;font-family:inherit;font-size:13px;background:#fff;color:var(--text)}
+.btn:hover{background:var(--bg)}
+.btn-p{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-p:hover{background:#245a42}
+.btn-d{color:var(--red);border-color:#ecc}
+.btn-d:hover{background:var(--rl)}
+.btn-sm{padding:3px 9px;font-size:12px}
+hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.metric{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:9px 11px}
+.ml{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.mv{font-size:17px;font-weight:bold}
+.ms{font-size:11px;color:var(--muted);margin-top:1px}
+.metric.ok .mv{color:var(--green)}.metric.bad .mv{color:var(--red)}.metric.info .mv{color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:5px 6px;border-bottom:1px solid var(--border)}
+td{padding:6px 6px;border-bottom:1px solid #eee}
+tr:last-child td{border-bottom:none}
+.tr-zero td{background:var(--al);color:var(--amber);font-weight:bold}
+.tr-profit td{color:var(--green)}.tr-loss td{color:var(--red)}
+.tr-total td{font-weight:bold;border-top:1px solid var(--border);background:var(--bg)}
+.cult-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);margin-bottom:6px;cursor:pointer;background:#fff}
+.cult-item:hover{background:var(--bg)}.cult-item.sel{border-color:var(--green);background:var(--gl)}
+.ci-name{font-weight:bold;font-size:14px}.ci-meta{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;font-weight:bold}
+.bg{background:var(--gl);color:var(--green)}.bb{background:var(--bl);color:var(--blue)}
+.st{font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 7px}
+.note{font-size:12px;color:var(--muted);background:var(--bg);border-left:3px solid var(--border);padding:5px 10px;border-radius:0 var(--r) var(--r) 0;margin-bottom:9px}
+.pbar-wrap{height:4px;background:#eee;border-radius:99px;overflow:hidden;margin-top:3px}
+.pbar{height:100%;background:var(--green);border-radius:99px}
+.dyn-tbl{width:100%;border-collapse:collapse;margin-bottom:6px}
+.dyn-tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:4px 5px;border-bottom:1px solid var(--border);text-align:left;font-weight:normal}
+.dyn-tbl td{padding:3px 4px;vertical-align:middle}
+.dyn-tbl input{padding:5px 7px;font-size:13px}
+.tot-cell{font-size:13px;font-weight:bold;color:var(--green);padding:0 6px;white-space:nowrap;min-width:80px}
+.row-del{background:none;border:none;cursor:pointer;color:#bbb;font-size:16px;padding:0 4px;line-height:1}
+.row-del:hover{color:var(--red)}
+.dyn-foot{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+@media(max-width:640px){.g3,.g4,.metrics{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.g2,.g3,.g4,.metrics{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="h-title">Агро калкулатор</h1>
+  <div class="hm" id="h-meta"></div>
+</header>
+<nav>
+  <button class="active" onclick="showPage('p-farm')">Стопанство</button>
+  <button onclick="showPage('p-cultures')">Култури</button>
+  <button onclick="showPage('p-costs')">Разходи</button>
+  <button onclick="showPage('p-analysis')">Анализ</button>
+</nav>
+
+<!-- PAGE 1: FARM -->
+<div id="p-farm" class="page active">
+  <div class="card">
+    <div class="ct">Основни данни</div>
+    <div class="g3" style="margin-bottom:10px">
+      <div class="field"><label>Стопанство</label><input id="f-name" type="text" placeholder="Стопанство Иванов" oninput="saveAndRefresh()"></div>
+      <div class="field"><label>Собственик</label><input id="f-owner" type="text" placeholder="Иван Иванов" oninput="saveAndRefresh()"></div>
+      <div class="field"><label>Година</label><input id="f-year" type="number" value="2025" oninput="saveAndRefresh()"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">Постоянни разходи — общи за стопанството</div>
+    <div class="note">Разпределят се пропорционално по всички декари на стопанството.</div>
+    <div class="g4">
+      <div class="field"><label>Счетоводство (лв)</label><input id="fix-sch" type="number" min="0" placeholder="0" oninput="saveAndRefresh()"></div>
+      <div class="field"><label>Осигуровки (лв)</label><input id="fix-osig" type="number" min="0" placeholder="0" oninput="saveAndRefresh()"></div>
+      <div class="field"><label>Застраховка (лв)</label><input id="fix-zast" type="number" min="0" placeholder="0" oninput="saveAndRefresh()"></div>
+      <div class="field"><label>Други (лв)</label><input id="fix-drugi" type="number" min="0" placeholder="0" oninput="saveAndRefresh()"></div>
+    </div>
+    <div id="fix-sum" style="margin-top:9px;font-size:13px;color:var(--muted)"></div>
+  </div>
+</div>
+
+<!-- PAGE 2: CULTURES -->
+<div id="p-cultures" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+    <span id="cult-dka-tot" style="font-size:13px;color:var(--muted)"></span>
+    <button class="btn btn-p btn-sm" onclick="addCulture()">+ Добави култура</button>
+  </div>
+  <div id="cult-list"></div>
+  <div id="cult-editor" style="display:none"></div>
+</div>
+
+<!-- PAGE 3: COSTS -->
+<div id="p-costs" class="page">
+  <div id="cost-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+  <div id="cost-area"></div>
+</div>
+
+<!-- PAGE 4: ANALYSIS -->
+<div id="p-analysis" class="page">
+  <div id="analysis-area"></div>
+</div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+var D=(function(){try{var s=JSON.parse(localStorage.getItem('agro4')||'null');return s||fresh();}catch(e){return fresh();}})();
+function fresh(){return {farm:{name:'',owner:'',year:2025},fix:{sch:0,osig:0,zast:0,drugi:0},cultures:[],activeCult:null,activeCostCult:null};}
+function save(){localStorage.setItem('agro4',JSON.stringify(D));}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function el(id){return document.getElementById(id);}
+function v(id){var e=el(id);return e?e.value:'';}
+function n(id){return parseFloat(v(id))||0;}
+function fmt(x){return (Math.round(x*100)/100).toLocaleString('bg-BG',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtI(x){return Math.round(x).toLocaleString('bg-BG');}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(){return 'r'+Date.now()+Math.random().toString(36).slice(2,6);}
+function mk(tag,cls,sty){var e=document.createElement(tag);if(cls)e.className=cls;if(sty)Object.keys(sty).forEach(function(k){e.style[k]=sty[k];});return e;}
+function mkTxt(tag,txt,cls,sty){var e=mk(tag,cls,sty);e.textContent=txt;return e;}
+
+// ── Farm ──────────────────────────────────────────────────────────────────
+function saveAndRefresh(){
+  D.farm.name=v('f-name');D.farm.owner=v('f-owner');D.farm.year=parseInt(v('f-year'))||2025;
+  D.fix.sch=n('fix-sch');D.fix.osig=n('fix-osig');D.fix.zast=n('fix-zast');D.fix.drugi=n('fix-drugi');
+  save();refreshHeader();refreshFixSum();
+}
+function refreshHeader(){
+  el('h-title').textContent=D.farm.name||'Агро калкулатор';
+  el('h-meta').textContent=[D.farm.owner,D.farm.year].filter(Boolean).join(' · ');
+}
+function refreshFixSum(){
+  var tot=D.fix.sch+D.fix.osig+D.fix.zast+D.fix.drugi;
+  var dka=D.cultures.reduce(function(s,c){return s+(c.dka||0);},0);
+  el('fix-sum').textContent=tot>0?'Общо: '+fmt(tot)+' лв · '+dka+' дка · '+fmt(dka>0?tot/dka:0)+' лв/дка':'';
+}
+
+// ── Nav ───────────────────────────────────────────────────────────────────
+function showPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active');});
+  el(id).classList.add('active');
+  var idx=['p-farm','p-cultures','p-costs','p-analysis'].indexOf(id);
+  document.querySelectorAll('nav button')[idx].classList.add('active');
+  if(id==='p-cultures')renderCultList();
+  if(id==='p-costs')renderCostTabs();
+  if(id==='p-analysis')renderAnalysis();
+}
+
+// ── Cultures ──────────────────────────────────────────────────────────────
+function addCulture(){
+  var id=uid();
+  D.cultures.push({id:id,name:'Нова култура',type:'Слънчоглед',dka:0,
+    costs:{fertilizers:[],prep1:0,prep2:0,prep3:0,semeKg:0,semeCena:0,
+           gorivoL:0,gorivoCena:0,operations:[],
+           renta:0,zhatva:0,napoiavane:0,subsDka:0,dobiv:0,cenaDka:0}});
+  D.activeCult=id;save();renderCultList();openCultEditor(id);
+}
+function renderCultList(){
+  var tot=D.cultures.reduce(function(s,c){return s+(c.dka||0);},0);
+  el('cult-dka-tot').textContent=D.cultures.length?'Общо: '+tot+' дка':'';
+  var html='';
+  if(!D.cultures.length)html='<div style="padding:24px;text-align:center;color:var(--muted);font-size:14px">Няма добавени култури.</div>';
+  D.cultures.forEach(function(c){
+    var r=calcC(c);var col=r.netDka>=0?'var(--green)':'var(--red)';
+    html+='<div class="cult-item '+(D.activeCult===c.id?'sel':'')+'" onclick="openCultEditor(\''+c.id+'\')">'
+      +'<div><div class="ci-name">'+esc(c.name||'Без име')+'</div>'
+      +'<div class="ci-meta">'+esc(c.type)+' · '+(c.dka||0)+' дка · '+fmt(r.costDka)+' лв/дка себест.</div></div>'
+      +'<div style="font-size:13px;font-weight:bold;color:'+col+'">'+(r.netDka>=0?'+':'')+fmt(r.netDka)+' лв/дка</div>'
+      +'</div>';
+  });
+  el('cult-list').innerHTML=html;refreshFixSum();
+}
+function openCultEditor(id){
+  D.activeCult=id;save();
+  var c=D.cultures.find(function(x){return x.id===id;});if(!c)return;
+  el('cult-editor').style.display='block';
+  el('cult-editor').innerHTML='<div class="card" style="margin-top:8px">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+    +'<span id="ced-title" style="font-weight:bold;font-size:15px">'+esc(c.name)+'</span>'
+    +'<div style="display:flex;gap:6px">'
+    +'<button class="btn btn-sm btn-d" onclick="deleteCulture(\''+id+'\')">Изтрий</button>'
+    +'<button class="btn btn-sm" onclick="closeCultEditor()">Затвори</button>'
+    +'</div></div>'
+    +'<div class="g3">'
+    +'<div class="field"><label>Наименование</label><input id="ced-name" type="text" value="'+esc(c.name)+'" oninput="editCultField(\''+id+'\',\'name\',this.value)"></div>'
+    +'<div class="field"><label>Вид</label><select id="ced-type" onchange="editCultField(\''+id+'\',\'type\',this.value)">'
+    +['Слънчоглед','Пшеница','Ечемик','Царевица','Рапица','Соя','Друго'].map(function(t){return '<option '+(c.type===t?'selected':'')+'>'+t+'</option>';}).join('')
+    +'</select></div>'
+    +'<div class="field"><label>Декари</label><input id="ced-dka" type="number" min="0" value="'+(c.dka||'')+'" oninput="editCultField(\''+id+'\',\'dka\',this.value)"></div>'
+    +'</div></div>';
+  renderCultList();
+}
+function editCultField(id,field,val){
+  var c=D.cultures.find(function(x){return x.id===id;});if(!c)return;
+  if(field==='dka')c.dka=parseFloat(val)||0;else c[field]=val;
+  if(el('ced-title'))el('ced-title').textContent=c.name||'Култура';
+  save();renderCultList();
+}
+function deleteCulture(id){
+  if(!confirm('Изтриване?'))return;
+  D.cultures=D.cultures.filter(function(x){return x.id!==id;});
+  D.activeCult=null;save();closeCultEditor();renderCultList();
+}
+function closeCultEditor(){D.activeCult=null;el('cult-editor').style.display='none';el('cult-editor').innerHTML='';renderCultList();}
+
+// ── Cost tabs ─────────────────────────────────────────────────────────────
+function renderCostTabs(){
+  if(!D.cultures.length){el('cost-tabs').innerHTML='';el('cost-area').innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">Добавете първо култури.</div>';return;}
+  if(!D.activeCostCult||!D.cultures.find(function(x){return x.id===D.activeCostCult;}))D.activeCostCult=D.cultures[0].id;
+  el('cost-tabs').innerHTML=D.cultures.map(function(c){
+    return '<button class="btn btn-sm '+(D.activeCostCult===c.id?'btn-p':'')+'" onclick="switchCost(\''+c.id+'\')">'
+      +esc(c.name||c.type)+'</button>';
+  }).join('');
+  renderCostArea();
+}
+function switchCost(id){D.activeCostCult=id;save();renderCostTabs();}
+
+// ── Cost area — built entirely with DOM API so inputs never lose focus ─────
+var _cc=null; // current culture ref
+
+function renderCostArea(){
+  var c=D.cultures.find(function(x){return x.id===D.activeCostCult;});if(!c)return;
+  _cc=c;var k=c.costs;
+  var area=el('cost-area');
+  // clear
+  while(area.firstChild)area.removeChild(area.firstChild);
+
+  var card=mk('div','card');
+
+  // header
+  var hdr=mk('div',null,{display:'flex',alignItems:'center',gap:'8px',marginBottom:'12px'});
+  hdr.appendChild(mkTxt('strong',c.name||c.type,null,{fontSize:'15px'}));
+  hdr.appendChild(mkTxt('span',c.type,'badge bb'));
+  hdr.appendChild(mkTxt('span',(c.dka||0)+' дка',null,{fontSize:'13px',color:'var(--muted)'}));
+  card.appendChild(hdr);
+
+  // ── Fertilizers ──
+  card.appendChild(mkST('Торове'));
+  card.appendChild(mkNote('Добавете всеки вид тор отделно. Цената е лв/тон.'));
+  var fertWrap=mk('div');fertWrap.id='fert-wrap';card.appendChild(fertWrap);
+  buildFertRows(fertWrap,k.fertilizers);
+  var fertFoot=mk('div','dyn-foot');
+  var addFB=mk('button','btn btn-sm');addFB.textContent='+ Добави тор';
+  addFB.onclick=function(){k.fertilizers.push({name:'',kg:0,cena:0});save();buildFertRows(el('fert-wrap'),k.fertilizers);updateLive();};
+  fertFoot.appendChild(addFB);
+  var ftv=mk('div',null,{fontSize:'13px',color:'var(--muted)'});
+  var ftspan=mk('span',null,{fontWeight:'bold',color:'var(--green)',marginLeft:'4px'});
+  ftspan.id='fert-tot';
+  ftv.appendChild(document.createTextNode('Торове общо: '));ftv.appendChild(ftspan);
+  fertFoot.appendChild(ftv);card.appendChild(fertFoot);
+
+  card.appendChild(mk('hr'));
+
+  // ── Semena ──
+  card.appendChild(mkST('Семена'));
+  var sg=mk('div','g3',{marginBottom:'10px'});
+  sg.appendChild(mkIF('Кг/дка','semeKg',k.semeKg,'number',onSimple));
+  sg.appendChild(mkIF('Цена лв/кг','semeCena',k.semeCena,'number',onSimple));
+  var sCalc=mk('div','field');sCalc.appendChild(mkTxt('label','Изчислено'));
+  var sTot=mk('div',null,{padding:'6px 8px',border:'1px solid var(--border)',borderRadius:'var(--r)',background:'var(--bg)',fontSize:'14px',fontWeight:'bold',color:'var(--green)'});
+  sTot.id='seme-tot';sTot.textContent='—';sCalc.appendChild(sTot);sg.appendChild(sCalc);
+  card.appendChild(sg);card.appendChild(mk('hr'));
+
+  // ── Preparati ──
+  card.appendChild(mkST('Препарати (лв/дка)'));
+  var pg=mk('div','g3',{marginBottom:'10px'});
+  pg.appendChild(mkIF('Препарат 1','prep1',k.prep1,'number',onSimple));
+  pg.appendChild(mkIF('Препарат 2','prep2',k.prep2,'number',onSimple));
+  pg.appendChild(mkIF('Препарат 3','prep3',k.prep3,'number',onSimple));
+  card.appendChild(pg);card.appendChild(mk('hr'));
+
+  // ── Gorivo direktno ──
+  card.appendChild(mkST('Гориво — директен разход'));
+  card.appendChild(mkNote('Ако не ползвате операции с обработка, въведете гориво директно.'));
+  var gg=mk('div','g3',{marginBottom:'10px'});
+  gg.appendChild(mkIF('Л/дка','gorivoL',k.gorivoL,'number',onSimple));
+  gg.appendChild(mkIF('Цена лв/л','gorivoCena',k.gorivoCena,'number',onSimple));
+  var gCalc=mk('div','field');gCalc.appendChild(mkTxt('label','Изчислено'));
+  var gTot=mk('div',null,{padding:'6px 8px',border:'1px solid var(--border)',borderRadius:'var(--r)',background:'var(--bg)',fontSize:'14px',fontWeight:'bold',color:'var(--green)'});
+  gTot.id='gorivo-tot';gTot.textContent='—';gCalc.appendChild(gTot);gg.appendChild(gCalc);
+  card.appendChild(gg);card.appendChild(mk('hr'));
+
+  // ── Operations ──
+  var opHdr=mk('div',null,{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'7px'});
+  opHdr.appendChild(mkST2('Обработка на почвата (операции)'));
+  var addOB=mk('button','btn btn-sm');addOB.textContent='+ Операция';
+  addOB.onclick=function(){k.operations.push({name:'',litri:0,cena:0});save();buildOpRows(el('ops-wrap'),k.operations);updateLive();};
+  opHdr.appendChild(addOB);card.appendChild(opHdr);
+  card.appendChild(mkNote('Оран, сеитба, пръскане... — литри/дка × цена/л = разход/дка.'));
+  var opsWrap=mk('div');opsWrap.id='ops-wrap';card.appendChild(opsWrap);
+  buildOpRows(opsWrap,k.operations);
+  var opFoot=mk('div','dyn-foot');opFoot.appendChild(mk('span'));
+  var otv=mk('div',null,{fontSize:'13px',color:'var(--muted)'});
+  var otspan=mk('span',null,{fontWeight:'bold',color:'var(--green)',marginLeft:'4px'});
+  otspan.id='ops-tot';
+  otv.appendChild(document.createTextNode('Обработка общо: '));otv.appendChild(otspan);
+  opFoot.appendChild(otv);card.appendChild(opFoot);card.appendChild(mk('hr'));
+
+  // ── Renta / uslugi ──
+  card.appendChild(mkST('Рента и услуги (лв/дка)'));
+  var rg=mk('div','g3',{marginBottom:'10px'});
+  rg.appendChild(mkIF('Рента земя','renta',k.renta,'number',onSimple));
+  rg.appendChild(mkIF('Жътва / брана','zhatva',k.zhatva,'number',onSimple));
+  rg.appendChild(mkIF('Напояване','napoiavane',k.napoiavane,'number',onSimple));
+  card.appendChild(rg);card.appendChild(mk('hr'));
+
+  // ── Subsidii + realizacia ──
+  card.appendChild(mkST('Субсидии и реализация'));
+  var sub=mk('div','g3');
+  sub.appendChild(mkIF('Субсидия лв/дка','subsDka',k.subsDka,'number',onSimple));
+  sub.appendChild(mkIF('Очакван добив кг/дка','dobiv',k.dobiv,'number',onSimple));
+  sub.appendChild(mkIF('Продажна цена лв/кг','cenaDka',k.cenaDka,'number',onSimple));
+  card.appendChild(sub);card.appendChild(mk('hr'));
+
+  // ── Live summary ──
+  var live=mk('div');live.id='cost-live';card.appendChild(live);
+
+  area.appendChild(card);
+  updateLive();
+}
+
+// called by all simple (non-table) inputs
+function onSimple(field,val){
+  if(!_cc)return;
+  _cc.costs[field]=parseFloat(val)||0;
+  save();updateLive();
+}
+
+// mkIF: make input field with closure-safe handler
+function mkIF(label,field,val,type,cb){
+  var wrap=mk('div','field');
+  wrap.appendChild(mkTxt('label',label));
+  var inp=document.createElement('input');
+  inp.type=type||'text';if(type==='number'){inp.min='0';inp.step='0.01';inp.placeholder='0';}
+  inp.value=val||'';
+  (function(f){inp.addEventListener('input',function(){cb(f,this.value);});})(field);
+  wrap.appendChild(inp);return wrap;
+}
+
+// ── Fertilizer rows ───────────────────────────────────────────────────────
+function buildFertRows(wrap,rows){
+  while(wrap.firstChild)wrap.removeChild(wrap.firstChild);
+  if(!rows.length){
+    var empty=mk('div',null,{fontSize:'13px',color:'var(--muted)',padding:'5px 0 7px'});
+    empty.textContent='Няма добавени торове.';wrap.appendChild(empty);
+    if(el('fert-tot'))el('fert-tot').textContent='0.00 лв/дка';return;
+  }
+  var tbl=document.createElement('table');tbl.className='dyn-tbl';
+  var th=document.createElement('thead');
+  th.innerHTML='<tr><th style="width:35%">Вид тор</th><th style="width:18%">Кг/дка</th><th style="width:22%">Лв/тон</th><th style="width:15%">Лв/дка</th><th></th></tr>';
+  tbl.appendChild(th);
+  var tb=document.createElement('tbody');
+  rows.forEach(function(row,i){
+    var tr=document.createElement('tr');
+    // name
+    var tdN=document.createElement('td');
+    var inN=document.createElement('input');inN.type='text';inN.value=row.name||'';inN.placeholder='напр. Карбамид';
+    (function(idx){inN.addEventListener('input',function(){rows[idx].name=this.value;save();});})(i);
+    tdN.appendChild(inN);tr.appendChild(tdN);
+    // kg
+    var tdK=document.createElement('td');
+    var inK=document.createElement('input');inK.type='number';inK.min='0';inK.step='0.1';inK.value=row.kg||'';inK.placeholder='0';
+    (function(idx){inK.addEventListener('input',function(){rows[idx].kg=parseFloat(this.value)||0;save();refreshFertTots(rows);updateLive();});})(i);
+    tdK.appendChild(inK);tr.appendChild(tdK);
+    // cena
+    var tdC=document.createElement('td');
+    var inC=document.createElement('input');inC.type='number';inC.min='0';inC.step='0.01';inC.value=row.cena||'';inC.placeholder='0';
+    (function(idx){inC.addEventListener('input',function(){rows[idx].cena=parseFloat(this.value)||0;save();refreshFertTots(rows);updateLive();});})(i);
+    tdC.appendChild(inC);tr.appendChild(tdC);
+    // tot
+    var tdT=document.createElement('td');tdT.className='tot-cell';tdT.id='fert-row-'+i;tdT.textContent=fmt(fertRowCost(row))+' лв';tr.appendChild(tdT);
+    // del
+    var tdD=document.createElement('td');var delB=document.createElement('button');delB.className='row-del';delB.textContent='✕';
+    (function(idx){delB.addEventListener('click',function(){rows.splice(idx,1);save();buildFertRows(el('fert-wrap'),rows);updateLive();});})(i);
+    tdD.appendChild(delB);tr.appendChild(tdD);
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb);wrap.appendChild(tbl);
+  refreshFertTots(rows);
+}
+function fertRowCost(r){return (parseFloat(r.kg)||0)*(parseFloat(r.cena)||0)/1000;}
+function fertTot(rows){return rows.reduce(function(s,r){return s+fertRowCost(r);},0);}
+function refreshFertTots(rows){
+  rows.forEach(function(row,i){var c=el('fert-row-'+i);if(c)c.textContent=fmt(fertRowCost(row))+' лв';});
+  var t=el('fert-tot');if(t)t.textContent=fmt(fertTot(rows))+' лв/дка';
+}
+
+// ── Operation rows ────────────────────────────────────────────────────────
+function buildOpRows(wrap,rows){
+  while(wrap.firstChild)wrap.removeChild(wrap.firstChild);
+  if(!rows.length){
+    var empty=mk('div',null,{fontSize:'13px',color:'var(--muted)',padding:'5px 0 7px'});
+    empty.textContent='Няма добавени операции.';wrap.appendChild(empty);
+    if(el('ops-tot'))el('ops-tot').textContent='0.00 лв/дка';return;
+  }
+  var tbl=document.createElement('table');tbl.className='dyn-tbl';
+  var th=document.createElement('thead');
+  th.innerHTML='<tr><th style="width:35%">Операция</th><th style="width:18%">Л/дка</th><th style="width:22%">Цена лв/л</th><th style="width:15%">Лв/дка</th><th></th></tr>';
+  tbl.appendChild(th);
+  var tb=document.createElement('tbody');
+  rows.forEach(function(row,i){
+    var tr=document.createElement('tr');
+    var tdN=document.createElement('td');
+    var inN=document.createElement('input');inN.type='text';inN.value=row.name||'';inN.placeholder='напр. Оран';
+    (function(idx){inN.addEventListener('input',function(){rows[idx].name=this.value;save();});})(i);
+    tdN.appendChild(inN);tr.appendChild(tdN);
+
+    var tdL=document.createElement('td');
+    var inL=document.createElement('input');inL.type='number';inL.min='0';inL.step='0.1';inL.value=row.litri||'';inL.placeholder='0';
+    (function(idx){inL.addEventListener('input',function(){rows[idx].litri=parseFloat(this.value)||0;save();refreshOpTots(rows);updateLive();});})(i);
+    tdL.appendChild(inL);tr.appendChild(tdL);
+
+    var tdC=document.createElement('td');
+    var inC=document.createElement('input');inC.type='number';inC.min='0';inC.step='0.01';inC.value=row.cena||'';inC.placeholder='0';
+    (function(idx){inC.addEventListener('input',function(){rows[idx].cena=parseFloat(this.value)||0;save();refreshOpTots(rows);updateLive();});})(i);
+    tdC.appendChild(inC);tr.appendChild(tdC);
+
+    var tdT=document.createElement('td');tdT.className='tot-cell';tdT.id='op-row-'+i;tdT.textContent=fmt(opCost(row))+' лв';tr.appendChild(tdT);
+
+    var tdD=document.createElement('td');var delB=document.createElement('button');delB.className='row-del';delB.textContent='✕';
+    (function(idx){delB.addEventListener('click',function(){rows.splice(idx,1);save();buildOpRows(el('ops-wrap'),rows);updateLive();});})(i);
+    tdD.appendChild(delB);tr.appendChild(tdD);
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb);wrap.appendChild(tbl);
+  refreshOpTots(rows);
+}
+function opCost(op){return (parseFloat(op.litri)||0)*(parseFloat(op.cena)||0);}
+function opsTot(rows){return rows.reduce(function(s,r){return s+opCost(r);},0);}
+function refreshOpTots(rows){
+  rows.forEach(function(row,i){var c=el('op-row-'+i);if(c)c.textContent=fmt(opCost(row))+' лв';});
+  var t=el('ops-tot');if(t)t.textContent=fmt(opsTot(rows))+' лв/дка';
+}
+
+// ── DOM builders ──────────────────────────────────────────────────────────
+function mkST(txt){var e=mk('div','st');e.textContent=txt;return e;}
+function mkST2(txt){var e=mk('div');e.style.cssText='font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)';e.textContent=txt;return e;}
+function mkNote(txt){var e=mk('div','note');e.textContent=txt;return e;}
+
+// ── Live update ───────────────────────────────────────────────────────────
+function updateLive(){
+  var c=_cc;if(!c)return;
+  var k=c.costs;
+  var semeDka=(k.semeKg||0)*(k.semeCena||0);
+  var gDka=(k.gorivoL||0)*(k.gorivoCena||0);
+  if(el('seme-tot'))el('seme-tot').textContent=fmt(semeDka)+' лв/дка';
+  if(el('gorivo-tot'))el('gorivo-tot').textContent=fmt(gDka)+' лв/дка';
+  refreshFertTots(k.fertilizers||[]);
+  refreshOpTots(k.operations||[]);
+  var r=calcC(c);
+  var lv=el('cost-live');if(!lv)return;
+  lv.innerHTML='<div class="metrics" style="margin-top:4px">'
+    +'<div class="metric"><div class="ml">Себестойност/дка</div><div class="mv">'+fmt(r.costDka)+' лв</div></div>'
+    +'<div class="metric"><div class="ml">Общи разходи</div><div class="mv">'+fmtI(r.costAll)+' лв</div></div>'
+    +'<div class="metric info"><div class="ml">Мин. добив (нула)</div><div class="mv">'+fmt(r.minKg)+' кг/дка</div><div class="ms">'+fmtI(r.minKg*(c.dka||0))+' кг общо</div></div>'
+    +'<div class="metric '+(r.netAll>=0?'ok':'bad')+'"><div class="ml">Очаквана печалба</div><div class="mv">'+(r.netAll>=0?'+':'')+fmtI(r.netAll)+' лв</div></div>'
+    +'</div>';
+}
+
+// ── Calculation ───────────────────────────────────────────────────────────
+function calcC(c){
+  var k=c.costs;
+  var totDka=D.cultures.reduce(function(s,x){return s+(x.dka||0);},0);
+  var fixTot=D.fix.sch+D.fix.osig+D.fix.zast+D.fix.drugi;
+  var fixDka=totDka>0?fixTot/totDka:0;
+  var torDka=fertTot(k.fertilizers||[]);
+  var semeDka=(k.semeKg||0)*(k.semeCena||0);
+  var gDka=(k.gorivoL||0)*(k.gorivoCena||0);
+  var opDka=opsTot(k.operations||[]);
+  var prepDka=(k.prep1||0)+(k.prep2||0)+(k.prep3||0);
+  var uslDka=(k.renta||0)+(k.zhatva||0)+(k.napoiavane||0);
+  var varDka=torDka+semeDka+gDka+opDka+prepDka+uslDka;
+  var costDka=varDka+fixDka;
+  var subsDka=k.subsDka||0;
+  var prihodDka=(k.dobiv||0)*(k.cenaDka||0);
+  var netDka=prihodDka+subsDka-costDka;
+  var netAll=netDka*(c.dka||0);
+  var costAll=costDka*(c.dka||0);
+  var minKg=(k.cenaDka||0)>0?Math.max(0,(costDka-subsDka)/(k.cenaDka)):0;
+  return {torDka:torDka,semeDka:semeDka,gDka:gDka,opDka:opDka,prepDka:prepDka,uslDka:uslDka,fixDka:fixDka,costDka:costDka,subsDka:subsDka,netDka:netDka,netAll:netAll,costAll:costAll,minKg:minKg};
+}
+
+// ── Analysis ──────────────────────────────────────────────────────────────
+function renderAnalysis(){
+  var area=el('analysis-area');
+  if(!D.cultures.length){area.innerHTML='<div style="padding:32px;text-align:center;color:var(--muted)">Добавете първо култури и разходи.</div>';return;}
+  var totDka=D.cultures.reduce(function(s,c){return s+(c.dka||0);},0);
+  var totCost=D.cultures.reduce(function(s,c){return s+calcC(c).costAll;},0);
+  var totNet=D.cultures.reduce(function(s,c){return s+calcC(c).netAll;},0);
+  var totSubs=D.cultures.reduce(function(s,c){return s+(c.costs.subsDka||0)*(c.dka||0);},0);
+  var fixTot=D.fix.sch+D.fix.osig+D.fix.zast+D.fix.drugi;
+
+  var html='<div class="metrics" style="margin-bottom:14px">'
+    +'<div class="metric"><div class="ml">Общо декари</div><div class="mv">'+fmtI(totDka)+'</div></div>'
+    +'<div class="metric"><div class="ml">Общи разходи</div><div class="mv">'+fmtI(totCost)+' лв</div></div>'
+    +'<div class="metric info"><div class="ml">Субсидии общо</div><div class="mv">'+fmtI(totSubs)+' лв</div></div>'
+    +'<div class="metric '+(totNet>=0?'ok':'bad')+'"><div class="ml">Обща печалба</div><div class="mv">'+(totNet>=0?'+':'')+fmtI(totNet)+' лв</div></div>'
+    +'</div>';
+  if(fixTot>0)html+='<div class="note" style="margin-bottom:12px">Постоянни разходи: <strong>'+fmt(fixTot)+' лв</strong> → разпределени по '+totDka+' дка = <strong>'+fmt(totDka>0?fixTot/totDka:0)+' лв/дка</strong></div>';
+
+  D.cultures.forEach(function(c){
+    var r=calcC(c);var k=c.costs;var dka=c.dka||0;
+    var brows=[
+      {l:'Торове',v:r.torDka},{l:'Семена',v:r.semeDka},{l:'Препарати',v:r.prepDka},
+      {l:'Гориво (директно)',v:r.gDka},{l:'Обработка',v:r.opDka},
+      {l:'Рента и услуги',v:r.uslDka},{l:'Постоянни разходи',v:r.fixDka}
+    ].filter(function(x){return x.v>0.001;});
+
+    var scenRows='';
+    [-100,-50,0,50,100,150,200,300].forEach(function(d){
+      var kg=(k.dobiv||0)+d;if(kg<0)return;
+      var pr=kg*(k.cenaDka||0)+(k.subsDka||0);
+      var pDka=pr-r.costDka;var pAll=pDka*dka;
+      var cls=Math.abs(pDka)<1?'tr-zero':pDka>0?'tr-profit':'tr-loss';
+      scenRows+='<tr class="'+cls+'"><td>'+kg+' кг/дка'+(d===0?' ★':'')+'</td>'
+        +'<td>'+fmt(pr)+'</td><td>'+(pDka>=0?'+':'')+fmt(pDka)+'</td>'
+        +'<td>'+(pAll>=0?'+':'')+fmtI(pAll)+' лв</td></tr>';
+    });
+
+    var fertDetail='';
+    if((k.fertilizers||[]).length){
+      fertDetail='<div class="st" style="margin-top:10px">Детайл торове</div>'
+        +'<table style="margin-bottom:8px"><thead><tr><th>Вид тор</th><th>Кг/дка</th><th>Лв/тон</th><th>Лв/дка</th></tr></thead><tbody>'
+        +k.fertilizers.map(function(f){return '<tr><td>'+esc(f.name||'—')+'</td><td>'+(f.kg||0)+'</td><td>'+(f.cena||0)+'</td><td style="font-weight:bold">'+fmt(fertRowCost(f))+'</td></tr>';}).join('')
+        +'<tr class="tr-total"><td colspan="3">Торове общо</td><td>'+fmt(r.torDka)+' лв/дка</td></tr></tbody></table>';
+    }
+    var opDetail='';
+    if((k.operations||[]).length){
+      opDetail='<div class="st" style="margin-top:10px">Детайл обработка</div>'
+        +'<table style="margin-bottom:8px"><thead><tr><th>Операция</th><th>Л/дка</th><th>Лв/л</th><th>Лв/дка</th></tr></thead><tbody>'
+        +k.operations.map(function(op){return '<tr><td>'+esc(op.name||'—')+'</td><td>'+(op.litri||0)+'</td><td>'+(op.cena||0)+'</td><td style="font-weight:bold">'+fmt(opCost(op))+'</td></tr>';}).join('')
+        +'<tr class="tr-total"><td colspan="3">Обработка общо</td><td>'+fmt(r.opDka)+' лв/дка</td></tr></tbody></table>';
+    }
+
+    html+='<div class="card" style="margin-bottom:14px">'
+      +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
+      +'<strong style="font-size:16px">'+esc(c.name||c.type)+'</strong>'
+      +'<span class="badge bb">'+esc(c.type)+'</span>'
+      +'<span style="font-size:13px;color:var(--muted)">'+dka+' дка</span>'
+      +(k.subsDka>0?'<span class="badge bg">Субсидия '+fmt(k.subsDka)+' лв/дка</span>':'')
+      +'</div>'
+      +'<div class="metrics">'
+      +'<div class="metric"><div class="ml">Себестойност/дка</div><div class="mv">'+fmt(r.costDka)+' лв</div></div>'
+      +'<div class="metric"><div class="ml">Общи разходи</div><div class="mv">'+fmtI(r.costAll)+' лв</div></div>'
+      +'<div class="metric info"><div class="ml">Мин. добив (нула)</div><div class="mv">'+fmt(r.minKg)+' кг/дка</div><div class="ms">'+fmtI(r.minKg*dka)+' кг общо</div></div>'
+      +'<div class="metric '+(r.netAll>=0?'ok':'bad')+'"><div class="ml">Очаквана печалба</div><div class="mv">'+(r.netAll>=0?'+':'')+fmtI(r.netAll)+' лв</div></div>'
+      +'</div>'
+      +'<div class="g2">'
+      +'<div><div class="st">Разходи лв/дка</div>'
+      +brows.map(function(b){return '<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid #f0f0f0"><span style="color:var(--muted)">'+b.l+'</span><span style="font-weight:bold">'+fmt(b.v)+' лв</span></div><div class="pbar-wrap" style="margin-bottom:5px"><div class="pbar" style="width:'+Math.min(100,r.costDka>0?b.v/r.costDka*100:0).toFixed(1)+'%"></div></div>';}).join('')
+      +'<div style="display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-top:1px solid var(--border);font-weight:bold"><span>Общо</span><span>'+fmt(r.costDka)+' лв/дка</span></div>'
+      +(r.subsDka>0?'<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0;color:var(--green)"><span>Субсидия</span><span>-'+fmt(r.subsDka)+' лв/дка</span></div>'
+        +'<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0;font-weight:bold"><span>Нетна себест.</span><span>'+fmt(r.costDka-r.subsDka)+' лв/дка</span></div>':'')
+      +fertDetail+opDetail+'</div>'
+      +'<div><div class="st">Сценарии по добив</div>'
+      +'<div style="overflow-x:auto"><table><thead><tr><th>Добив</th><th>Приход/дка</th><th>+/- лв/дка</th><th>Общо</th></tr></thead><tbody>'
+      +'<tr style="background:var(--bl)"><td colspan="4" style="color:var(--blue);text-align:center;font-size:12px;font-weight:bold">Мин. за нула: '+fmt(r.minKg)+' кг/дка</td></tr>'
+      +scenRows+'</tbody></table></div></div>'
+      +'</div></div>';
+  });
+
+  html+='<div class="card"><div class="ct">Сравнение на всички култури</div>'
+    +'<div style="overflow-x:auto"><table><thead><tr><th>Култура</th><th>Дка</th><th>Себест./дка</th><th>Субсидия/дка</th><th>Нетна себест.</th><th>Мин. добив</th><th>Печалба</th></tr></thead><tbody>'
+    +D.cultures.map(function(c){var r=calcC(c);return '<tr>'
+      +'<td><strong>'+esc(c.name||c.type)+'</strong><br><small style="color:var(--muted)">'+esc(c.type)+'</small></td>'
+      +'<td>'+(c.dka||0)+'</td><td>'+fmt(r.costDka)+' лв</td>'
+      +'<td style="color:var(--green)">'+(r.subsDka>0?fmt(r.subsDka)+' лв':'—')+'</td>'
+      +'<td>'+fmt(r.costDka-r.subsDka)+' лв</td><td>'+fmt(r.minKg)+' кг/дка</td>'
+      +'<td style="color:'+(r.netAll>=0?'var(--green)':'var(--red)')+';font-weight:bold">'+(r.netAll>=0?'+':'')+fmtI(r.netAll)+' лв</td>'
+      +'</tr>';}).join('')
+    +'<tr class="tr-total"><td>Общо</td><td>'+totDka+'</td><td>—</td><td>—</td><td>—</td><td>—</td>'
+    +'<td style="color:'+(totNet>=0?'var(--green)':'var(--red)')+'">'+(totNet>=0?'+':'')+fmtI(totNet)+' лв</td></tr>'
+    +'</tbody></table></div></div>';
+
+  area.innerHTML=html;
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────
+(function(){
+  el('f-name').value=D.farm.name||'';
+  el('f-owner').value=D.farm.owner||'';
+  el('f-year').value=D.farm.year||2025;
+  el('fix-sch').value=D.fix.sch||'';
+  el('fix-osig').value=D.fix.osig||'';
+  el('fix-zast').value=D.fix.zast||'';
+  el('fix-drugi').value=D.fix.drugi||'';
+  // migrate old format (single tor -> fertilizers array)
+  D.cultures.forEach(function(c){
+    var k=c.costs;
+    if(!k.fertilizers){
+      k.fertilizers=[];
+      if((k.torKg||0)>0||(k.torCena||0)>0)k.fertilizers.push({name:'Тор',kg:k.torKg||0,cena:k.torCena||0});
+      delete k.torKg;delete k.torCena;
+    }
+    if(!k.operations)k.operations=[];
+  });
+  save();
+  refreshHeader();refreshFixSum();
+})();
+</script>
+</body>
+</html>
